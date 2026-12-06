@@ -1,8 +1,9 @@
 use ratatui::macros::vertical;
 
-use crate::value::{MIN_LETTERS_MATCH, MIN_LETTERS_POOL, MAX_PERIOD, KAPPA_SCORE, MAX_PERIOD, SCORE_AFFINITY};
+use crate::value::*;
+//use crate::value::{MIN_LETTERS_MATCH, MIN_LETTERS_POOL, MAX_PERIOD, KAPPA_SCORE, MAX_PERIOD, SCORE_AFFINITY};
 
-#[derice(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Evaluation { Sample, Binary, Speech, Rhythmic, Monotone, Stochastic, Mixed }
 // sample is small
 // binary is morse
@@ -24,7 +25,7 @@ impl Evaluation {
             Evaluation::Mixed       => "this signal is heteromorphic",  // Mixed
         }
     }
-    /*pub fn long(self) -> &'static str {
+    pub fn long(self) -> &'static str {
         match self {
             Evaluation::Sample      => "unreliable, use more characters or values",
             Evaluation::Binary      => "repitition, thus indicates a sawtooth pattern",
@@ -34,7 +35,7 @@ impl Evaluation {
             Evaluation::Stochastic  => "unrelatable, there is no identifiable carrier",
             Evaluation::Mixed       => "schizophrenic, signal is both carried and lost",
         }
-    }*/
+    }
 }
 
 pub struct Feedback {
@@ -113,11 +114,11 @@ pub fn analyze(atoz: &[char], src: &str) -> Feedback {
     let idx: Vec<usize> = src.chars().filter_map(|c| atoz.iter().position(|&x| x == c)).collect();
     let mut tally = vec![0usize; size];
     for &i in &idx { tally[i] += 1; }
-    let bars: Vec<chars, usize> = atoz.iter().copied().zip(tally.iter().copied()).collect();
+    let bars: Vec<(char, usize)> = atoz.iter().copied().zip(tally.iter().copied()).collect();
 
     let letters = idx.len();
     let raw = ioc_raw(&tally);
-    let normal = raw * size as f64;
+    let norm = raw * size as f64;
 
     let mut ranked: Vec<usize> = tally.iter().copied().filter(|&n| n > 0).collect();
     ranked.sort_unstable_by(|a, b| b.cmp(a));
@@ -125,16 +126,16 @@ pub fn analyze(atoz: &[char], src: &str) -> Feedback {
     let just_top = if ranked.is_empty() { 0.0 } else { sockpuppet(&ranked[..half]) };
     let no_top = sockpuppet(&ranked[3.min(ranked.len())..]);
     let period = best_period(&idx, size).filter(|&(_, s)| norm < 1.5 && s >= 1.4 && s - norm >= 0.25);
-    let v = evaluation_verdict(letters, &norm, period);
-    let nearest = if letters >= MIN_LETTERS_MATCH && v == Evaluation::Speech { Some(signal_identity(raw10 * 10.0)) } else { None };
+    let v = evaluation_verdict(letters, norm, period);
+    let nearest = if letters >= MIN_LETTERS_MATCH && v == Evaluation::Speech { Some(signal_identity(raw)) } else { None };
     Feedback {
         bars,
         letters,
         raw10: raw * 10.0,
-        normals,
-        top_part,
-        minus_top_part,
-        periodicity,
+        normals: norm,
+        top_part: just_top,
+        minus_top_part: no_top,
+        periodicity: period,
         friedman: friedman(raw, letters, size),
         verdict: v, nearest,
     }
@@ -148,9 +149,9 @@ fn sample_grading(letters: usize) -> &'static str {
 }
 
 pub fn summarize(rep: &Feedback) -> Vec<String> {
-    let period = match rep.period { Some((p, _)) => format!(" key ~{p}"), None => String::new() };
+    let period = match rep.periodicity { Some((p, _)) => format!(" key ~{p}"), None => String::new() };
     vec![
-        format!("x10 {:.3} normal {:.2} {} letters", rep.raw10, rep.normal, rep.letters),
+        format!("x10 {:.3} normal {:.2} {} letters", rep.raw10, rep.normals, rep.letters),
         format!("{}{}", rep.verdict.short(), period),
     ]
 }

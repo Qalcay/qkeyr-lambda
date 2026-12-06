@@ -115,7 +115,7 @@ impl Core {
             "/v" | "/V" => { self.say(VERSION_NAME); return; }
             "/:" | "/;" => {
                 let ps = self.store.load();
-                self.say(format!("<file> {}" self.store.file().display()));
+                self.say(format!("<file> {}", self.store.file().display()));
                 if ps.is_empty() { self.say("<void> ? 'absent' "); }
                 let lines: Vec<String> = ps.iter().map(|p|
                     format!("{:<12} {} {}", p.name, p.case, elide(&p.spec, UI_LIST_WIDTH))).collect();
@@ -188,7 +188,7 @@ impl Core {
             '*' => { self.com_crib(arg); served = false; }
             '<' | '>' => { self.com_rot(arg, sig == '<'); served = false; }
             ':' => { served = self.com_load(arg); }
-            ';' => { served = self.com_save(arg); served = false; }
+            ';' => { self.com_save(arg); served = false; }
             _ => { called = false; served = false; }
         }
 
@@ -224,8 +224,8 @@ impl Core {
                     format!("<cash> $ {}", self.cash),
                 ]; self.say_to_all(lineout);
             }
-            "x" | "X" => { let l = format!("<text> ! {}", self.text); self.say(l); }
-            "c" | "C" => { let l = format!("<text> ! {}", self.text); self.say(l); }
+            "x" | "X" => { let l = format!("<text> & {}", self.text); self.say(l); }
+            "c" | "C" => { let l = format!("<text> & {}", self.text); self.say(l); }
             "v" | "V" => { self.zif.mode = self.zif.mode.next(); self.change_mode(); }
 
             "b" | "B" => {  self.zif.mode.swap_vmode_bmode(); self.change_mode(); }
@@ -249,7 +249,7 @@ impl Core {
 
     pub fn change_mode(& mut self) {
         self.both();
-        let l = format!("<mode> ~ {} {}", self.zif.mode.name(), self.zif.mode.new()); // tag() ??
+        let l = format!("<mode> ~ {} {}", self.zif.mode.name(), self.zif.mode.pen()); // tag() ??
         self.say(l);
     }
 
@@ -278,7 +278,7 @@ impl Core {
         let lines = vec![
             format!("<a..b> = {ra} {rop} {rb}"),
             format!("<calc> = {calc}"),
-            format!("<mode> ~ {} {mode}", self.zif.mode.new()), // tag() here again
+            format!("<mode> ~ {} {mode}", self.zif.mode.pen()), // tag() here again
         ];
         self.say_to_all(lines);
     }
@@ -318,7 +318,7 @@ impl Core {
             "$" => (self.cash.clone(), false),
             lit => (clean_text(lit), false),
         };
-        let rows = self.zif.line_rotation(&src, &self.word, &self.text, left, rotate_key, self.lead);
+        let rows = self.zif.line_rotation(&src, &self.word, &self.text, left, key_rot, self.lead);
         if rows.is_empty() { self.say("<eror> ~ unable to rotate"); }
         self.say_to_all(rows);
     }
@@ -335,7 +335,7 @@ impl Core {
         };
         let msg = match self.store.append(name, sym, &value, self.spare_dir.as_deref()) {
             Ok(Some(spare)) => format!("<save> ~ {name} {sym} -> {}",
-                spare.namefile().unwrap_or_default().to_string_lossy()),
+                spare.file_name().unwrap_or_default().to_string_lossy()),
             Ok(None) => format!("<save> - {name} {sym}"),
             Err(e) => format!("<eror> ~ {e}"),
         };

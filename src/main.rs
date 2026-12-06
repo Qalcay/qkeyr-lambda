@@ -78,8 +78,8 @@ fn run(terminal: &mut DefaultTerminal, proc: &mut Core) -> io::Result<()> {
             KeyCode::Char(ch) => p.com_use.push(ch),
             KeyCode::Backspace => { p.com_use.pop(); }
             KeyCode::Esc => p.com_use.clear(),
-            KeyCode::Up => p.forward(),
-            KeyCode::Down => p.back(),
+            KeyCode::Up => p.back(),
+            KeyCode::Down => p.forward(),
             /*KeyCode::Char("NumPad+") // no easy pageup on compact kb
                 => p.com_scroll = p.com_scroll.saturating_add(UI_SCROLL_STEP),
             KeyCode::Char("NumPad-") // '' ''

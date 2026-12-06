@@ -5,13 +5,13 @@ use std::collections::HashSet;
 pub enum Modus { Vmode, Bmode, Imode } // (V)igenere, (B)eaufort, (I)nverse
 
 impl Modus {
-    pub fn tak(self) -> &'static str {
+    pub fn pen(self) -> &'static str {
         match self { Modus::Vmode => "", Modus::Bmode => "", Modus::Imode => "" }
     }
-    pub fn nomena(self) -> &'static str {
+    pub fn name(self) -> &'static str {
         match self { Modus::Vmode => "VIGENERE", Modus::Bmode => "BEAUFORT", Modus::Imode => "INVERTED" }
     }
-    pub fn change(self) -> Modus {
+    pub fn next(self) -> Modus {
         match self { Modus::Vmode => Modus::Bmode, Modus::Bmode => Modus::Imode, Modus::Imode => Modus::Vmode }
     }
     pub fn swap_vmode_bmode(&mut self) {

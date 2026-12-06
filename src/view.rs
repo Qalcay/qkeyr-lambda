@@ -1,5 +1,5 @@
 use crate::scan;
-use crate::app:Core;
+use crate::app::Core;
 use crate::value::{MAX_BAR, UI_LEFT_PERCENT};
 use ratatui::{
     layout::{Constraint, Layout, Rect},
@@ -61,7 +61,7 @@ pub fn draw_fields(f: &mut Frame, app: &Core, area: Rect) {
     let rows = [
         ('&', app.text.clone()),
         ('!', app.word.clone()),
-        ('@', app.zif()),
+        ('@', app.zif.atoz_str()),
         ('#', app.hash.clone()),
         ('$', app.cash.clone()),
         //('%', app.()),
@@ -74,14 +74,14 @@ pub fn draw_fields(f: &mut Frame, app: &Core, area: Rect) {
 }
 
 pub fn draw_status(f: &mut Frame, app: &Core, area: Rect) {
-    let on = |b: bool| if b { "on" } else { "else" };
+    let on = |b: bool| if b { "on" } else { "off" };
     let s = format!(
         "mode: {} {} | autokey: {} | mono: {} | lead: {} | pad: {}",
-        app.zif.mode.nomena(),
-        app.zif.mode.tak(),
+        app.zif.mode.name(),
+        app.zif.mode.pen(),
         on(app.zif.auto),
         on(app.zif.mono),
-        on(app.zif.lead),
+        on(app.lead),
         app.pad,
     );
     let (w, _) = inner_size(area);
